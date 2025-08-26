@@ -13,12 +13,31 @@ import java.util.*;
 @Service
 public class ClubService {
     private final ClubRepo repo;
-    public ClubService(ClubRepo repo){ this.repo = repo; }
+
+    public ClubService(ClubRepo repo) {
+        this.repo = repo;
+    }
 
     public Socio crearSocio(String nombre) {
         // TODO: validar no vacío, trim, longitud razonable, normalización
+        if (null == nombre) {
+            throw new IllegalStateException("El nombre esta bacio");
+        }
+        String nombreaguardar = nombre.toLowerCase().trim();
+        if (nombreaguardar.length() < 2 || nombreaguardar.length() > 50) {
+            throw new IllegalStateException("Extencion del nombre no corresponde");
+        }
         // TODO: prohibir duplicados exactos por nombre
-        throw new UnsupportedOperationException("TODO");
+
+        boolean repetido = repo.socios().stream()
+                .anyMatch(socio -> socio.getNombre().toLowerCase().trim().equals(nombreaguardar));
+        if (repetido) {
+            throw new IllegalStateException("El nombre ya existe");
+        }
+        String nom_devolver = nombreaguardar.substring(0, 1).toUpperCase() + nombreaguardar.substring(1);
+
+        //throw new UnsupportedOperationException("TODO");
+        return repo.save(new Socio(nom_devolver));
     }
 
     public Juego crearJuego(String nombre) {
@@ -39,7 +58,7 @@ public class ClubService {
         throw new UnsupportedOperationException("TODO");
     }
 
-    public List<Map<String,Object>> rankingMensual(UUID juegoId, YearMonth mes) {
+    public List<Map<String, Object>> rankingMensual(UUID juegoId, YearMonth mes) {
         // Debe devolver: [{socioId, nombre, puntosTotales}], orden desc por puntos
         // Sugerencia:
         // - Obtener sesiones del repo.sesionesPorJuegoYMes
