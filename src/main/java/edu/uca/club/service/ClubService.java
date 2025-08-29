@@ -17,7 +17,6 @@ public class ClubService {
     public ClubService(ClubRepo repo) {
         this.repo = repo;
     }
-
     public Socio crearSocio(String nombre) {
         // TODO: validar no vacío, trim, longitud razonable, normalización
         if (null == nombre) {
@@ -42,7 +41,25 @@ public class ClubService {
 
     public Juego crearJuego(String nombre) {
         // TODO: validaciones similares
-        throw new UnsupportedOperationException("TODO");
+        // TODO: validar no vacío, trim, longitud razonable, normalización
+        if (null == nombre) {
+            throw new IllegalStateException("El nombre esta vacio");
+        }
+        String juegoaguardar = nombre.toLowerCase().trim();
+        if (juegoaguardar.length() < 2 || juegoaguardar.length() > 50) {
+            throw new IllegalStateException("Extencion del nombre no corresponde");
+        }
+        // TODO: prohibir duplicados exactos por nombre
+        boolean repetido = repo.juegos().stream()
+                .anyMatch(juego -> juego.getNombre().toLowerCase().trim().equals(juegoaguardar));
+        if (repetido) {
+            throw new IllegalStateException("El nombre ya existe");
+        }
+        String nom_devolver = juegoaguardar.substring(0, 1).toUpperCase() + juegoaguardar.substring(1);
+
+        //throw new UnsupportedOperationException("TODO");
+        return repo.save(new Juego(nom_devolver));
+        //throw new UnsupportedOperationException("TODO");
     }
 
     public Sesion crearSesion(LocalDate fecha, UUID juegoId) {
